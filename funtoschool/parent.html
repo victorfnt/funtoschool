@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parent Result Checker — FuntoSchool</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Shared Sidebar -->
+  <div id="app-navigation"></div>
+
+  <div class="main-with-sidebar">
+    <!-- Shared Top School Logo Header -->
+    <div id="app-header"></div>
+
+    <main class="container-fluid px-4 my-4">
+      <!-- Search & Notice Board -->
+      <div class="row g-4 no-print">
+        <div class="col-lg-8">
+          <div class="saas-card p-4 h-100">
+            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-2">Parent / Guardian Portal</span>
+            <h1 class="h3 fw-bold mb-1">Check Student Termly Report Card</h1>
+            <p class="text-muted small mb-3">
+              Enter a Student Admission ID below or click one of the quick-test chips to preview cleared vs. fee-locked results.
+            </p>
+
+            <form id="resultSearchForm" class="d-flex gap-2 mb-4">
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-upc-scan text-muted"></i></span>
+                <input type="text" id="admissionInput" class="form-control" placeholder="e.g. SCH/2026/001" required />
+              </div>
+              <button type="submit" class="btn btn-success px-4 fw-semibold rounded-3 text-nowrap">
+                <i class="bi bi-search me-1"></i> Check Result
+              </button>
+            </form>
+
+            <div class="small text-muted fw-semibold mb-2">Quick-Test Students (Click to load):</div>
+            <div id="sampleStudentChips" class="d-flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- School Notice Board -->
+        <div class="col-lg-4">
+          <div class="saas-card h-100">
+            <div class="p-3 border-bottom d-flex align-items-center gap-2">
+              <i class="bi bi-megaphone-fill text-primary"></i>
+              <h2 class="h6 fw-bold mb-0">School Notice Board</h2>
+            </div>
+            <div class="p-3 small" id="parentNoticeBoard"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fee Locked Warning Box -->
+      <div id="feeLockedBox" class="alert alert-warning border-warning rounded-4 shadow-sm mt-4 p-4 d-none no-print">
+        <div class="d-flex align-items-start gap-3">
+          <i class="bi bi-lock-fill fs-3 text-warning-emphasis"></i>
+          <div>
+            <h4 class="alert-heading h5 fw-bold">Result Access Restricted — Pending School Fees</h4>
+            <p class="mb-2 small" id="feeLockedText"></p>
+            <a href="admin.html" class="btn btn-sm btn-dark rounded-3">
+              Demo Shortcut: Switch to Admin Role to Clear Fees <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Printable Report Card -->
+      <div id="reportCardContainer" class="mt-4 d-none">
+        <div class="d-flex justify-content-end mb-2 no-print">
+          <button class="btn btn-dark btn-sm fw-semibold rounded-3 px-3 py-2" onclick="window.print()">
+            <i class="bi bi-printer-fill me-1"></i> Print / Save PDF Report Card
+          </button>
+        </div>
+
+        <div class="saas-card report-sheet bg-white p-4 p-md-5">
+          <div class="text-center border-bottom pb-4 mb-4">
+            <div class="report-crest mb-2">
+              <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <h2 class="h3 fw-bold text-uppercase mb-1" id="rcSchoolName"></h2>
+            <p class="text-muted small mb-2">Excellence in Character & Learning • Official Terminal Report Sheet</p>
+            <span class="badge bg-dark rounded-pill px-3 py-1" id="rcTermSession"></span>
+          </div>
+
+          <div class="row g-3 small bg-light p-3 rounded-3 mb-4 border">
+            <div class="col-sm-6"><strong>Student Name:</strong> <span id="rcStudentName"></span></div>
+            <div class="col-sm-6"><strong>Admission ID:</strong> <span id="rcStudentId" class="text-primary fw-semibold"></span></div>
+            <div class="col-sm-6"><strong>Class:</strong> <span id="rcStudentClass"></span></div>
+            <div class="col-sm-6"><strong>Class Position:</strong> <span id="rcPosition" class="fw-bold text-primary"></span></div>
+            <div class="col-sm-6"><strong>Overall Average:</strong> <span id="rcAverage" class="fw-bold"></span></div>
+            <div class="col-sm-6"><strong>Fee Clearance:</strong> <span class="badge bg-success rounded-pill px-3">CLEARED</span></div>
+          </div>
+
+          <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle mb-0">
+              <thead class="text-center">
+                <tr>
+                  <th class="text-start">Subject</th>
+                  <th>CA 1 (20)</th>
+                  <th>CA 2 (20)</th>
+                  <th>Exam (60)</th>
+                  <th>Total (100)</th>
+                  <th>Grade</th>
+                  <th class="text-start">Teacher's Remark</th>
+                </tr>
+              </thead>
+              <tbody id="rcScoresBody"></tbody>
+            </table>
+          </div>
+
+          <div class="row g-3 small pt-3 border-top">
+            <div class="col-md-8">
+              <div class="mb-2"><strong>Principal's Remark:</strong> <span id="rcPrincipalRemark" class="text-muted"></span></div>
+              <div><strong>Next Term Begins:</strong> January 11, 2027</div>
+            </div>
+            <div class="col-md-4 text-md-end align-self-end">
+              <div class="border-top d-inline-block pt-1 px-3 mt-3 text-muted">
+                Principal's Signature & Stamp
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Shared Footer (Built by FNT) -->
+    <div id="app-footer"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    renderAppLayout("parent");
+
+    function initParentPortal() {
+      const data = getSchoolData();
+
+      const chipsContainer = document.getElementById("sampleStudentChips");
+      chipsContainer.innerHTML = "";
+      data.students.forEach(student => {
+        const btn = createTextEl(
+          "button",
+          student.feeStatus === "Paid"
+            ? "btn btn-sm btn-outline-success rounded-pill"
+            : "btn btn-sm btn-outline-danger rounded-pill",
+          `${student.id} • ${student.name} (${student.feeStatus})`
+        );
+        btn.type = "button";
+        btn.onclick = () => {
+          document.getElementById("admissionInput").value = student.id;
+          lookupResult(student.id);
+        };
+        chipsContainer.appendChild(btn);
+      });
+
+      const noticeBoard = document.getElementById("parentNoticeBoard");
+      noticeBoard.innerHTML = "";
+      data.announcements.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "mb-3 pb-2 border-bottom";
+        const title = createTextEl("div", "fw-bold text-dark", item.title);
+        const date = createTextEl("div", "text-muted mb-1", item.date);
+        const msg = createTextEl("div", "text-secondary", item.message);
+        div.append(title, date, msg);
+        noticeBoard.appendChild(div);
+      });
+
+      if (data.students.length > 0) {
+        document.getElementById("admissionInput").value = data.students[0].id;
+        lookupResult(data.students[0].id);
+      }
+    }
+
+    function computeStudentTotal(student, subjects) {
+      let grandTotal = 0;
+      subjects.forEach(subj => {
+        const s = student.scores[subj] || { ca1: 0, ca2: 0, exam: 0 };
+        grandTotal += (Number(s.ca1) || 0) + (Number(s.ca2) || 0) + (Number(s.exam) || 0);
+      });
+      return grandTotal;
+    }
+
+    function formatOrdinal(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function lookupResult(rawId) {
+      const data = getSchoolData();
+      const searchId = rawId.trim().toUpperCase();
+      const student = data.students.find(s => s.id.toUpperCase() === searchId);
+
+      const lockedBox = document.getElementById("feeLockedBox");
+      const reportContainer = document.getElementById("reportCardContainer");
+      lockedBox.classList.add("d-none");
+      reportContainer.classList.add("d-none");
+
+      if (!student) {
+        alert("No student found with Admission ID: " + rawId);
+        return;
+      }
+
+      if (student.feeStatus === "Owing") {
+        document.getElementById("feeLockedText").textContent =
+          `Report card for ${student.name} (${student.id} — ${student.className}) is currently locked because termly school fees have not been cleared.`;
+        lockedBox.classList.remove("d-none");
+        return;
+      }
+
+      const classmates = data.students.filter(s => s.className === student.className);
+      const ranked = classmates
+        .map(s => ({ id: s.id, total: computeStudentTotal(s, data.subjects) }))
+        .sort((a, b) => b.total - a.total);
+
+      const rankIndex = ranked.findIndex(r => r.id === student.id) + 1;
+      const studentGrandTotal = computeStudentTotal(student, data.subjects);
+      const average = (studentGrandTotal / data.subjects.length).toFixed(1);
+
+      document.getElementById("rcSchoolName").textContent = data.schoolName;
+      document.getElementById("rcTermSession").textContent = `${data.term} • ${data.session} Academic Session`;
+      document.getElementById("rcStudentName").textContent = student.name;
+      document.getElementById("rcStudentId").textContent = student.id;
+      document.getElementById("rcStudentClass").textContent = student.className;
+      document.getElementById("rcPosition").textContent = `${formatOrdinal(rankIndex)} out of ${classmates.length}`;
+      document.getElementById("rcAverage").textContent = `${average}%`;
+
+      const tbody = document.getElementById("rcScoresBody");
+      tbody.innerHTML = "";
+      data.subjects.forEach(subj => {
+        const sc = student.scores[subj] || { ca1: 0, ca2: 0, exam: 0 };
+        const total = (Number(sc.ca1) || 0) + (Number(sc.ca2) || 0) + (Number(sc.exam) || 0);
+        const gradeInfo = calculateGrade(total);
+
+        const tr = document.createElement("tr");
+        tr.append(
+          createTextEl("td", "fw-medium", subj),
+          createTextEl("td", "text-center", String(sc.ca1)),
+          createTextEl("td", "text-center", String(sc.ca2)),
+          createTextEl("td", "text-center", String(sc.exam)),
+          createTextEl("td", "text-center fw-bold", String(total)),
+          createTextEl("td", "text-center fw-bold", gradeInfo.grade),
+          createTextEl("td", "small text-muted", gradeInfo.remark)
+        );
+        tbody.appendChild(tr);
+      });
+
+      const avgNum = parseFloat(average);
+      let pRemark = "An outstanding performance. Keep up the excellent momentum!";
+      if (avgNum < 50) pRemark = "Needs extra focus and tutoring next term. Capable of much better.";
+      else if (avgNum < 70) pRemark = "A good effort this term. Aim higher in continuous assessments.";
+      document.getElementById("rcPrincipalRemark").textContent = pRemark;
+
+      reportContainer.classList.remove("d-none");
+    }
+
+    document.getElementById("resultSearchForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      lookupResult(document.getElementById("admissionInput").value);
+    });
+
+    initParentPortal();
+  </script>
+</body>
+</html>
